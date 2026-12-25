@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><base target="_blank"><style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;margin:0;padding:20px}
+h3{font-size:16px;margin:26px 0 8px}h3:first-child{margin-top:0}p{margin:0 0 12px}.leise{color:#5f5f5f}
+button{font:inherit;font-weight:600;height:42px;padding:0 18px;border-radius:10px;border:1px solid #111;background:#111;color:#fff;cursor:pointer}
+button.hell{background:#fff;color:#111}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:2px}
+textarea,input[type=text]{width:100%;font:inherit;padding:10px;border:1px solid #767676;border-radius:10px}
+label{display:flex;gap:10px;align-items:center;padding:5px 0}input[type=checkbox]{width:18px;height:18px;accent-color:#111}
+.kasten{border:1px solid #ddd;border-radius:12px;padding:16px;margin:0 0 12px}.zeile{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.rechts{margin-left:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:0}.fehler{color:#b3261e;font-weight:600}.fehler:empty{display:none}code{font:13px/1.5 ui-monospace,monospace}
+</style></head><body><script>__QR__</script><script>
+var D = __DATEN__;
+function $(id) { return document.getElementById(id); }
+function el(tag, attr, kinder) {
+  var e = document.createElement(tag);
+  Object.keys(attr || {}).forEach(function (k) { if (k === 'klick') e.addEventListener('click', attr[k]); else if (attr[k] !== undefined && attr[k] !== false) e.setAttribute(k, attr[k]); });
+  [].concat(kinder || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
+  return e;
+}
+function aufruf(aktion, daten, fertig) {
+  var knoepfe = Array.prototype.filter.call(document.querySelectorAll('button'), function (b) { return !b.disabled; });
+  knoepfe.forEach(function (b) { b.disabled = true; });
+  $('fehler').textContent = '';
+  function frei() { knoepfe.forEach(function (b) { b.disabled = false; }); }
+  google.script.run.withSuccessHandler(function (a) { frei(); if (a.ok) fertig(a); else $('fehler').textContent = a.meldung; })
+    .withFailureHandler(function () { frei(); $('fehler').textContent = 'Keine Verbindung. Bitte versuche es noch einmal.'; })
+    .fensterAufruf(D.schluessel, aktion, daten);
+}
+function laden(name, inhalt, typ) {
+  var a = el('a', { href: URL.createObjectURL(new Blob([inhalt], { type: typ })), download: name, target: '_self' });
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function kopieren(id) { $(id).select(); document.execCommand('copy'); }
+</script>
+__INHALT__
+</body></html>

@@ -1,0 +1,21 @@
+<div class="kasten"><div class="zeile"><span><strong id="bereit"></strong> bereit zum Export</span><button class="rechts" id="neu">CSV-Datei erstellen</button></div></div>
+<div class="kasten" id="anleitung" hidden><strong>So geht es weiter</strong><ol><li>Playtomic Manager öffnen</li><li>Customers &gt; Imports &gt; Import new customers</li><li>Die heruntergeladene Datei hochladen</li><li>Hier auf „In Playtomic eingetragen“ klicken</li></ol>
+<p class="leise">Fehlerhafte Zeilen vorher in der Tabelle auswählen und ablehnen oder einen Schritt zurücksetzen.</p></div>
+<p id="fehler" class="fehler" role="alert"></p><p id="info" role="status"></p><div id="liste"></div>
+<script>
+function csv(a) { laden(a.csv.name, a.csv.inhalt, 'text/csv;charset=utf-8'); $('anleitung').hidden = false; }
+function zeigen(d) {
+  $('bereit').textContent = d.bereit; $('neu').disabled = !d.bereit;
+  $('anleitung').hidden = !d.exporte.some(function (x) { return x.offen; });
+  $('liste').replaceChildren.apply($('liste'), d.exporte.length ? d.exporte.map(function (x) {
+    var fertig = el('button', { klick: function () {
+      if (fertig.dataset.sicher) return aufruf('exportFertig', { nr: x.nr }, function (a) { zeigen(a.daten); $('info').textContent = a.anzahl + ' Anmeldung(en) eingetragen. Die Mails gehen jetzt raus.'; });
+      fertig.dataset.sicher = '1'; fertig.textContent = 'Sicher? ' + x.offen + ' Mail(s) senden';
+    } }, 'In Playtomic eingetragen');
+    return el('div', { 'class': 'kasten' }, [el('p', {}, [el('strong', {}, 'Export ' + x.nr), ' vom ' + x.datum + ' · ' + x.vorhanden + ' Anmeldung(en)' + (x.offen ? '' : ' · bestätigt')]), el('p', { 'class': 'leise' }, x.bearbeiter),
+      el('div', { 'class': 'zeile' }, [el('button', { 'class': 'hell', klick: function () { aufruf('exportCsv', { nr: x.nr }, csv); } }, 'Erneut herunterladen'), x.offen ? fertig : null])]);
+  }) : [el('p', { 'class': 'leise' }, 'Noch keine Exporte vorhanden.')]);
+}
+$('neu').onclick = function () { aufruf('exportNeu', {}, function (a) { zeigen(a.daten); csv(a); }); };
+zeigen(D);
+</script>

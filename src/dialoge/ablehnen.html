@@ -1,0 +1,18 @@
+<div id="eingabe"><p>Anmeldung von <strong id="name"></strong></p><h3>Gründe</h3><div id="gruende"></div>
+<div id="mehr" hidden><h3>Grund für „Sonstiges“</h3><textarea id="freitext" rows="3" maxlength="1000" aria-label="Freitext"></textarea>
+<h3>Was soll der Spieler korrigieren?</h3><p class="leise">Ohne Auswahl enthält die Mail für „Sonstiges“ keinen Korrektur-Link.</p><div id="felder"></div></div>
+<p></p><button id="weiter">Mail ansehen</button></div>
+<div id="vorschau" hidden><h3 id="betreff"></h3><div class="kasten"><pre id="text"></pre></div>
+<div class="zeile"><button class="hell" id="zurueck">Zurück</button><button id="senden">Ablehnen und Mail senden</button></div></div>
+<p id="fehler" class="fehler" role="alert"></p>
+<script>
+$('name').textContent = D.name;
+function liste(ziel, werte) { werte.forEach(function (w) { $(ziel).appendChild(el('label', {}, [el('input', { type: 'checkbox', value: w.key }), w.label])); }); }
+liste('gruende', D.gruende); liste('felder', D.felder);
+function gewaehlt(id) { return Array.prototype.map.call($(id).querySelectorAll(':checked'), function (x) { return x.value; }); }
+$('gruende').addEventListener('change', function () { $('mehr').hidden = gewaehlt('gruende').indexOf('sonstiges') < 0; });
+function daten() { return { id: D.id, gruende: gewaehlt('gruende'), freitext: $('freitext').value, felder: gewaehlt('felder') }; }
+$('weiter').onclick = function () { aufruf('vorschau', daten(), function (a) { $('betreff').textContent = a.daten.betreff; $('text').textContent = a.daten.text; $('eingabe').hidden = true; $('vorschau').hidden = false; }); };
+$('zurueck').onclick = function () { $('eingabe').hidden = false; $('vorschau').hidden = true; };
+$('senden').onclick = function () { aufruf('ablehnen', daten(), function () { google.script.host.close(); }); };
+</script>

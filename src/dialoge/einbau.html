@@ -1,0 +1,23 @@
+<h3>Ist alles eingerichtet?</h3><div id="punkte" class="kasten"></div><p id="status"></p>
+<div id="einbau" hidden><h3>Code-Schnipsel für die Website</h3><p class="leise">In einen HTML-Block der Website einfügen.</p><textarea id="code" rows="4" readonly aria-label="Code-Schnipsel"></textarea>
+<p></p><button class="hell" onclick="kopieren('code')">Code kopieren</button>
+<h3>Link</h3><input type="text" id="link" readonly aria-label="Link"><p></p><button class="hell" onclick="kopieren('link')">Link kopieren</button>
+<h3>QR-Code</h3><div id="qr" style="width:180px"></div><p></p><div class="zeile"><button class="hell" id="png">PNG laden</button><button class="hell" id="svg">SVG laden</button></div></div>
+<p id="fehler" class="fehler"></p>
+<script>
+D.punkte.forEach(function (p) { $('punkte').appendChild(el('p', { style: 'margin:0 0 6px' }, (p.ok ? '✓ ' : p.warnung ? '⚠ ' : '✕ ') + p.text + (p.ok || p.warnung ? '' : ' fehlt oder ist ungültig'))); });
+$('status').textContent = D.offen ? 'Das Formular ist veröffentlicht.' : 'Das Formular ist noch geschlossen, bis alle Pflichtangaben da sind.';
+if (D.link) {
+  $('einbau').hidden = false; $('code').value = D.code; $('link').value = D.link;
+  var q = qrcode(0, 'M'); q.addData(D.link); q.make();
+  var svg = q.createSvgTag({ cellSize: 8, margin: 32, scalable: true });
+  $('qr').innerHTML = svg;
+  $('svg').onclick = function () { laden('qr-code.svg', svg, 'image/svg+xml'); };
+  $('png').onclick = function () {
+    var n = q.getModuleCount(), g = 20, r = 4, c = el('canvas', { width: (n + 2 * r) * g, height: (n + 2 * r) * g }), x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect((j + r) * g, (i + r) * g, g, g);
+    c.toBlob(function (b) { laden('qr-code.png', b, 'image/png'); });
+  };
+}
+</script>

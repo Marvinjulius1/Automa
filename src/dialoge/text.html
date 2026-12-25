@@ -1,0 +1,2 @@
+<p id="hinweis"></p><textarea id="inhalt" readonly rows="6" aria-label="Inhalt"></textarea><p></p><button onclick="kopieren('inhalt')">Kopieren</button><p id="fehler" class="fehler"></p>
+<script>$('hinweis').textContent = D.hinweis; $('inhalt').value = D.text; $('inhalt').rows = Math.min(16, D.text.split('\n').length + 2);</script>
